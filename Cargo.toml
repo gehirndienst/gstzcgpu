@@ -1,0 +1,35 @@
+[package]
+name = "gstzcgpu"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Zero-copy GStreamer <-> Python GPU frame bridge"
+authors = ["Nikita Smirnov <nktsmirnov@gmail.com>"]
+license = "Apache-2.0"
+repository = "https://github.com/gehirndienst/gstzcgpu"
+
+[lib]
+name = "gstzcgpu"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+cuda = []
+nvmm = []
+
+[dependencies]
+glib = "0.22"
+gst = { package = "gstreamer", version = "0.25.4", features = ["v1_20"] }
+gst-base = { package = "gstreamer-base", version = "0.25.4", features = [
+    "v1_20",
+] }
+gst-video = { package = "gstreamer-video", version = "0.25.4", features = [
+    "v1_20",
+] }
+thiserror = "2"
+
+[profile.dev]
+opt-level = 0
+
+[profile.release]
+strip = false

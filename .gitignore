@@ -1,0 +1,11 @@
+.rust-skills
+/target
+.env
+__pycache__/
+.superpowers/
+python/.venv/
+python/.venv-jetson/
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+docs/superpowers/

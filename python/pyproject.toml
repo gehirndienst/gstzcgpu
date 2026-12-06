@@ -1,0 +1,39 @@
+[project]
+name = "pyzcgpu"
+version = "1.0.0"
+description = "Python side of the gstzcgpu zero-copy GStreamer <-> GPU bridge"
+authors = [{ name = "Nikita Smirnov", email = "nktsmirnov@gmail.com" }]
+license = "Apache-2.0"
+requires-python = ">=3.13"
+dependencies = ["numpy>=2.5", "torch>=2.9"]
+
+[project.optional-dependencies]
+gst = ["PyGObject>=3.58.1"]
+examples = ["torchvision>=0.29", "pillow>=13"]
+
+[build-system]
+requires = ["hatchling>=1.32"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+include = ["pyzcgpu.py", "pyzcgpu_helpers.py"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "ruff>=0.17",
+    "basedpyright>=1.40",
+    "torchvision>=0.29",
+    "pillow>=13",
+    "PyGObject>=3.58.1",
+]
+
+[tool.basedpyright]
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+reportMissingImports = false
+reportMissingModuleSource = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

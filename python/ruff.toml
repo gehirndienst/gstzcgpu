@@ -1,0 +1,134 @@
+target-version = "py313"
+
+line-length = 110
+indent-width = 4
+
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "venv",
+]
+
+[lint]
+select = [
+    'A',     # built-in names being used as variables or parameters
+    'ASYNC', # async/await anti-patterns and issues https://docs.astral.sh/ruff/rules/#flake8-async-async
+    'B',     # bugbear - catches common bugs and design problems
+    'C4',    # unnecessary list/dict comprehensions and map usage
+    'COM',   # enforces trailing comma
+    'DTZ',   # enforces proper datetime timezone usage
+    'E',     # pycodestyle errors
+    'ERA',   # commented-out code
+    'EXE',   # validates file permission and shebangs
+    'F',     # pyflakes code detections
+    'FLY',   # string formatting non f-strings
+    'G',     # logging format validation
+    'I',     # import sorting and formatting
+    'ICN',   # import convention enforcement https://github.com/joaopalmeiro/flake8-import-conventions
+    'ISC',   # implicit string concatenation detection
+    'LOG',   # logging best practices
+    'PERF',  # performance optimization suggestions
+    'PIE',   # https://pypi.org/project/flake8-pie/
+    'PLC',   # pylint convention violations
+    'PLE',   # pylint errors
+    'PLW',   # pylint warnings
+    'PT',    # pytest style guide enforcement
+    'PTH',   # path manipulation best practices (flake8 use pathlib)
+    'RET',   # return statement consistency https://pypi.org/project/flake8-return/
+    'RUF',   # ruff rules
+    'S',     # security issues https://docs.astral.sh/ruff/rules/#flake8-bandit-s
+    'SIM',   # simplification suggestions https://pypi.org/project/flake8-simplify/
+    'T',     # debugger statement detection
+    'TRY',   # exception handling best practices (tryceratops)
+    'UP',    # pyupgrade modernization
+    'W',     # pycodestyle warnings
+
+    # disabled but potentially useful for specific projects
+    #'ANN',  # type annotation completeness (can be problematic with dynamic code)
+    #'ARG',  # flake8 unused arguments (not really helpful, unused func args are common and ok)
+    #'BLE',  # blind exception catching
+    #'D',    # pydoc style enforcement (too verbose)
+    #'N',    # pep8 naming conventions (often too restrictive)
+    #'NPY',  # numpy-specific rules
+    #'PD',   # pandas-specific rules
+    #'PL',   # complete Pylint ruleset (too much & overlap with other rules)
+    #'PLR',  # pylint refactoring suggestions (often too opinionated)
+]
+
+ignore = [
+    'B008',   # Depends() in argument defaults
+    'B006',   # mut values as default arguments
+    'B018',   # useless expression
+    'C408',   # unnecessary dict/list call
+    'COM819', # trailing comma prohibited
+    'E731',   # do not assign lambda expressions
+    'E741',   # ambiguous variable names
+    'ERA001', # commented-out code
+    'F821',   # undefined name
+    'T201',   # print statements
+    'G004',   # do not force f-strings with logger formatting
+    'RET503', # missing explicit return at the end of function
+    'RUF012', # mutable class attributes should use typing.ClassVar
+    'RUF100', # unused noqa comments
+    'S311',   # standard pseudo
+    'S603',   # flex bandit to alert on subprocess calles with shell=False
+    'SIM108', # do not force ternary operators
+    'TRY003', # avoid long messages in exceptions
+    'TRY301', # abstract raise statements
+    'TRY401', # redundant exception object in logging.exception
+    'UP037',  # remove quotes from type annotation
+    'TRY002', # discourage raising vanilla exceptions
+    'UP017',  #
+    'TRY400',
+    'COM812', # trailing comma prohibited in function calls
+
+    # disabled but potentially useful to ignore for specific projects
+    #'F841',    # unused variable
+    #'PLW0603', # global statement usage
+    #'TRY004',  # use typeerror instead of value
+]
+
+fixable = ["ALL"]
+unfixable = []
+
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+"**/tests/**" = ["S101", "ANN", "PLR2004", "S105", "S106", "PT018"]
+
+[lint.isort]
+known-first-party = ["pyzcgpu", "pyzcgpu_helpers"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.pyupgrade]
+keep-runtime-typing = true
+
+[format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
