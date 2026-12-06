@@ -83,11 +83,11 @@ One frame the sink holds; built for you by `Sink.on_frame` / `Bridge`.
 | `ptr0`, `pitch0`, `ptr1`, `pitch1` | plane pointers and pitches (`ptr1` = 0 for packed formats) |
 | `host_memory` | `False`: device memory (CUDA; NVMM in the default `memory_view="cuda"`). `True`: the NVMM CPU window |
 | `shape` | shape of `to_torch()`: `(h, w, channels)`; NV12 gives `(h, w, 3)` RGB |
-| `planes()` | zero-copy tensors of the raw planes: packed `((h, w, channels),)`, NV12 `(Y (h, w), UV (h/2, w/2, 2))` — no RGB conversion |
+| `planes()` | zero-copy tensors of the raw planes: packed `((h, w, channels),)`, NV12 `(Y (h, w), UV (h/2, w/2, 2))` - no RGB conversion |
 | `to_torch(strict=False)` | packed: a zero-copy view (`strict=True` raises `ZeroCopyError` unless `data_ptr() == ptr0`). NV12: a **new** RGB tensor built on the planes' device |
 | `__cuda_array_interface__` | CAI v3 of the first plane (CuPy / Numba / `torch.as_tensor`); raises on a CPU window |
 | `__dlpack__()` | DLPack export of a packed frame (zero-copy); NV12 raises `TypeError`, export `planes()` instead |
-| `release()`, `with frame:` | give the buffer back (idempotent); after it, the frame refuses new views and old tensors point at recycled memory — do not use them |
+| `release()`, `with frame:` | give the buffer back (idempotent); after it, the frame refuses new views and old tensors point at recycled memory - do not use them |
 
 ### `Sink` and `Source`
 
@@ -167,16 +167,16 @@ shares the buffer (no copy) and is valid only until the frame is released.
 
 | library | how |
 |---|---|
-| CuPy | `cupy.from_dlpack(frame)` or `cupy.asarray(frame)` (CAI) — checked on the Jetson (CuPy 13.6, real EGL frames): same pointer, same pixels |
-| NumPy | `np.from_dlpack(frame)` — CPU memory only (the NVMM `cpu` view) |
-| JAX, Numba | `jax.dlpack.from_dlpack(frame)`; `numba.cuda.as_cuda_array(frame)` (CAI) — not tested here |
+| CuPy | `cupy.from_dlpack(frame)` or `cupy.asarray(frame)` (CAI) - checked on the Jetson (CuPy 13.6, real EGL frames): same pointer, same pixels |
+| NumPy | `np.from_dlpack(frame)` - CPU memory only (the NVMM `cpu` view) |
+| JAX, Numba | `jax.dlpack.from_dlpack(frame)`; `numba.cuda.as_cuda_array(frame)` (CAI) - not tested here |
 | NV12, any library | `frame.planes()`, then the library's DLPack import per plane (a packed export would need an RGB conversion, so `__dlpack__` refuses NV12) |
 
 The frame is `uint8`, `(h, w, channels)`, row padding as strides, so the importing
 library sees a strided array (call its `ascontiguousarray` if a kernel needs that).
 For `transformers`: models take `frame.to_torch()` on the GPU directly, but the
 classic image processors go through NumPy/PIL and silently move the frame to the CPU
-— the fast ones (`use_fast=True`) take tensors, or preprocess yourself
+- the fast ones (`use_fast=True`) take tensors, or preprocess yourself
 (`permute` + `F.interpolate` + normalise on the GPU).
 
 ## How frames move
@@ -191,13 +191,13 @@ frame is never taken away. `Bridge` releases the frame after the callback return
 **`inject`.** `Source.inject` validates (contiguity, device, null) and, for a CUDA
 tensor, waits for torch's **current** stream, then emits `inject-pointer`. The
 element copies the frame into a pool buffer **during the emit**; `create()` pushes it
-later — which is what makes it safe to inject a tensor that aliases the sink frame
+later - which is what makes it safe to inject a tensor that aliases the sink frame
 and release that frame.
 
 **`Bridge.run`.** Parses the pipelines, finds the named elements, connects the
 callback and bus watches, then a GLib main loop with a 50 ms poll (stops on
 `frames`/`duration`, a pipeline error before 5 frames, or `timeout` s without a
-frame). Pipelines go to PLAYING **source branch first** — otherwise the sink's first
+frame). Pipelines go to PLAYING **source branch first** - otherwise the sink's first
 frames are injected before the source runs and are lost, and on the Jetson the
 encoder's first PLAYING can deadlock against the sink thread. A callback exception is
 counted in `stats.errors`; the frame is still released and the run continues.
@@ -207,7 +207,7 @@ frames in order, exports each (`get-frame-export`: CUDA 64-byte handle; NVMM 520
 descriptor plus its fd) and sends `_MAGIC` + meta length + JSON meta + handle padded
 to 520 bytes on the one persistent stream (NVMM meta also carries `{pid, fd}`). The
 reader accepts one consumer at a time; the consumer's messages come back 11 bytes
-each — `FDS` (fd duplicated, revoke the ptrace grant) and `ACK` (release) — and a
+each - `FDS` (fd duplicated, revoke the ptrace grant) and `ACK` (release) - and a
 failed export or a disconnect releases the unacknowledged frames.
 
 ## Rules that bit during bring-up

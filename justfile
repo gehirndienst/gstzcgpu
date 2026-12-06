@@ -79,13 +79,13 @@ install features dir="":
     fi
     echo "Installed $plugin to $destination"
 
-# just test [<cargo test args>...] — run core tests. Use `just test -- --nocapture` to show test output
+# just test [<cargo test args>...] - run core tests. Use `just test -- --nocapture` to show test output
 test *args:
     #!/usr/bin/env bash
     set -euo pipefail
     cargo test "$@"
 
-# just py-install — install host Python dependencies and prepare the Python environment
+# just py-install - install host Python dependencies and prepare the Python environment
 py-install:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -149,7 +149,7 @@ py-install:
       exit 1
     fi
 
-# just py [<tool> <tool args>...] — install/sync the host environment and run pytest by default
+# just py [<tool> <tool args>...] - install/sync the host environment and run pytest by default
 py *args:
     #!/usr/bin/env bash
     set -euo pipefail
