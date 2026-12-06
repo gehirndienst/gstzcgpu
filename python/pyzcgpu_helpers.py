@@ -36,7 +36,7 @@ WORKDIR = Path.home() / "gstzcgpu-runtime"
 DEFAULT_MODEL = "torchvision:fasterrcnn_mobilenet_v3_large_320_fpn"
 
 # /////////////////////////////////////////////////////////////////////////////////////////
-# pipelines — identical source, geometry and encoder in every mode; only the
+# pipelines - identical source, geometry and encoder in every mode; only the
 # frame hand-off differs
 # /////////////////////////////////////////////////////////////////////////////////////////
 
@@ -255,20 +255,46 @@ def draw_boxes(
     thickness: int = 2,
     color: tuple[int, int, int] = (255, 0, 0),
 ) -> None:
-    """In-place outlines on a (h,w,C) uint8 tensor. Pure slicing, so it works for CUDA and
-    CPU tensors alike; only the (N,4) box list visits the host"""
+    """Draw (N,4) pixel-space boxes in-place without moving coordinates off the image device"""
     h, w = int(t.shape[0]), int(t.shape[1])
-    c = torch.tensor(color[: int(t.shape[2])], dtype=t.dtype, device=t.device)
-    n, k = len(c), thickness
-    for bx0, by0, bx1, by1 in boxes.detach().to("cpu").tolist():
-        x0, y0 = max(0, int(bx0)), max(0, int(by0))
-        x1, y1 = min(w - 1, int(bx1)), min(h - 1, int(by1))
-        if x1 <= x0 or y1 <= y0:
-            continue
-        t[y0 : y0 + k, x0 : x1 + 1, :n] = c
-        t[max(y0, y1 - k + 1) : y1 + 1, x0 : x1 + 1, :n] = c
-        t[y0 : y1 + 1, x0 : x0 + k, :n] = c
-        t[y0 : y1 + 1, max(x0, x1 - k + 1) : x1 + 1, :n] = c
+    if boxes.numel() == 0 or thickness <= 0:
+        return
+
+    coords = boxes.detach().to(device=t.device, dtype=torch.int64)
+    x0 = coords[:, 0].clamp(0, w - 1)
+    y0 = coords[:, 1].clamp(0, h - 1)
+    x1 = coords[:, 2].clamp(0, w - 1)
+    y1 = coords[:, 3].clamp(0, h - 1)
+    valid = (x1 > x0) & (y1 > y0)
+    color_tensor = torch.tensor(color[: int(t.shape[2])], dtype=t.dtype, device=t.device)
+    channels = len(color_tensor)
+    if channels == 0:
+        return
+
+    xs = x0[:, None] + torch.arange(w, device=t.device)[None, :]
+    x_valid = valid[:, None] & (xs <= x1[:, None])
+    ys = y0[:, None] + torch.arange(h, device=t.device)[None, :]
+    y_valid = valid[:, None] & (ys <= y1[:, None])
+    for offset in range(thickness):
+        top = y0 + offset
+        top_valid = x_valid & (top[:, None] <= y1[:, None])
+        top_rows = top[:, None].expand_as(xs)
+        t[top_rows[top_valid], xs[top_valid], :channels] = color_tensor
+
+        bottom = y1 - offset
+        bottom_valid = x_valid & (bottom[:, None] >= y0[:, None])
+        bottom_rows = bottom[:, None].expand_as(xs)
+        t[bottom_rows[bottom_valid], xs[bottom_valid], :channels] = color_tensor
+
+        left = x0 + offset
+        left_valid = y_valid & (left[:, None] <= x1[:, None])
+        left_cols = left[:, None].expand_as(ys)
+        t[ys[left_valid], left_cols[left_valid], :channels] = color_tensor
+
+        right = x1 - offset
+        right_valid = y_valid & (right[:, None] >= x0[:, None])
+        right_cols = right[:, None].expand_as(ys)
+        t[ys[right_valid], right_cols[right_valid], :channels] = color_tensor
 
 
 class _TorchvisionDetector:
